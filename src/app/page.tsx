@@ -1,65 +1,130 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { useSortingEngine } from '@/hooks/useSortingEngine';
+import BarVisualizer from '@/components/BarVisualizer';
+import AbstractVisualizer from '@/components/AbstractVisualizer';
+import Controller from '@/components/Controller';
+import AlgorithmSelector from '@/components/AlgorithmSelector';
+import StepDescription from '@/components/StepDescription';
+import ColorLegend from '@/components/ColorLegend';
+import ArrayInput from '@/components/ArrayInput';
+import Navbar from '@/components/Navbar';
+import SortingSummary from '@/components/SortingSummary';
+import IonIcon from '@/components/IonIcon';
+
+const DEFAULT_ARRAY = [38, 27, 43, 3, 9, 82, 10];
+
+type ViewMode = 'basic' | 'advanced';
 
 export default function Home() {
+  const [viewMode, setViewMode] = useState<ViewMode>('advanced');
+
+  const {
+    array,
+    currentStep,
+    status,
+    speed,
+    algorithm,
+    stepCount,
+    history,
+    setSpeed,
+    play,
+    pause,
+    step,
+    reset,
+    changeAlgorithm,
+    changeArray,
+  } = useSortingEngine(DEFAULT_ARRAY);
+
+  const maxValue = Math.max(...(currentStep?.array || array));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 text-white">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 py-6 space-y-5">
+        {/* Top bar: Algorithm Selector + View Mode */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <section className="flex-1">
+            <h2 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <span className="text-sm"><IonIcon name="flask-outline" /></span>
+              Chọn thuật toán
+            </h2>
+            <AlgorithmSelector selected={algorithm} onChange={changeAlgorithm} />
+          </section>
+
+          <div className="flex items-center gap-1 p-1 bg-gray-800/60 rounded-lg border border-gray-700/50 self-start sm:self-end">
+            <button
+              onClick={() => setViewMode('basic')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                viewMode === 'basic'
+                  ? 'bg-violet-600 text-white shadow-md'
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <span className="text-sm"><IonIcon name="bar-chart-outline" /></span>
+              Cột cơ bản
+            </button>
+            <button
+              onClick={() => setViewMode('advanced')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+                viewMode === 'advanced'
+                  ? 'bg-violet-600 text-white shadow-md'
+                  : 'text-gray-400 hover:text-gray-200'
+              }`}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <span className="text-sm"><IonIcon name="color-palette-outline" /></span>
+              Trừu tượng
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <ArrayInput onArrayChange={changeArray} currentArray={array} />
+
+        {/* Visualization Area */}
+        <section>
+          {viewMode === 'basic' ? (
+            <BarVisualizer array={array} currentStep={currentStep} maxValue={maxValue} />
+          ) : (
+            <AbstractVisualizer
+              array={array}
+              currentStep={currentStep}
+              maxValue={maxValue}
+              algorithm={algorithm}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          )}
+        </section>
+
+        <ColorLegend />
+
+        <Controller
+          status={status}
+          speed={speed}
+          stepCount={stepCount}
+          onPlay={play}
+          onPause={pause}
+          onStep={step}
+          onReset={() => reset(array)}
+          onSpeedChange={setSpeed}
+        />
+
+        <StepDescription currentStep={currentStep} stepCount={stepCount} />
+
+        {/* Sorting Summary - shows after completion */}
+        <SortingSummary
+          algorithm={algorithm}
+          history={history}
+          originalArray={array}
+          visible={status === 'done'}
+        />
       </main>
+
+      <footer className="border-t border-gray-800/50 mt-8">
+        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-xs text-gray-600">
+          Phần mềm mô phỏng thuật toán sắp xếp — Hỗ trợ dạy học Tin học THPT
+        </div>
+      </footer>
     </div>
   );
 }
